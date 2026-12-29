@@ -1,0 +1,13 @@
+title: Technical Writeups
+description: Engineering notes on GPU kernels, compilers, and tested documentation.
+baseurl: /technical-writeups
+url: https://1sgtpepper.github.io
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
