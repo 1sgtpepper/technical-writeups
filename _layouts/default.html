@@ -9,7 +9,12 @@
 <body>
   <header class="site-header">
     <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
-    <a class="site-repo" href="https://github.com/1sgtpepper/technical-writeups">GitHub</a>
+    <nav class="site-nav">
+      <a href="{{ '/gpu/README.html' | relative_url }}">GPU</a>
+      <a href="{{ '/compilers/README.html' | relative_url }}">Compilers</a>
+      <a href="{{ '/verification-and-zk/README.html' | relative_url }}">Verification &amp; ZK</a>
+      <a href="https://github.com/1sgtpepper/technical-writeups">GitHub</a>
+    </nav>
   </header>
   <main class="content">
     {{ content }}
