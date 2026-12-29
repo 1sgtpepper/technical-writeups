@@ -133,7 +133,7 @@ th, td {
   padding: 0.55rem 0.7rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
-  white-space: nowrap;
+  vertical-align: top;
 }
 
 th {
@@ -144,3 +144,20 @@ th {
 
 ul { padding-left: 1.35rem; margin: 0 0 1.25rem; }
 li { margin-bottom: 0.45rem; }
+
+/* Subtle Rouge syntax highlighting */
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .cs { color: #6e6a62; font-style: italic; }
+.highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kt { color: #1d4e89; font-weight: 500; }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sb, .highlight .sc, .highlight .sd { color: #2b6e44; }
+.highlight .m, .highlight .mi, .highlight .mf, .highlight .mh, .highlight .il { color: #8c4b1e; }
+.highlight .nf, .highlight .nc, .highlight .na { color: #6b3f82; }
+.highlight .o, .highlight .ow { color: #44423d; }
+
+@media (prefers-color-scheme: dark) {
+  .highlight .c, .highlight .c1, .highlight .cm, .highlight .cs { color: #8f8b81; }
+  .highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kt { color: #8ab4f8; }
+  .highlight .s, .highlight .s1, .highlight .s2, .highlight .sb, .highlight .sc, .highlight .sd { color: #81c995; }
+  .highlight .m, .highlight .mi, .highlight .mf, .highlight .mh, .highlight .il { color: #f2a66d; }
+  .highlight .nf, .highlight .nc, .highlight .na { color: #c9a0e6; }
+  .highlight .o, .highlight .ow { color: #cfcdc6; }
+}
