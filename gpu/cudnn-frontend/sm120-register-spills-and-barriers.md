@@ -63,7 +63,9 @@ Once the stack frames dropped to zero, runtime fell sharply across every wide co
 | `d512` | 2048 | THD causal bwd | 742.70 ms | 106.73 ms | 6.96× |
 | `d576x512` | 2048 | causal `fwd+bwd` | 711.05 ms | 123.79 ms | 5.74× |
 
-In Nsight Compute at `S=1024`, bf16 causal `d512` went from 40 to 218 registers per thread (higher register usage is the win here, because once live state fit back in the budget the compiler stopped clamping registers and force-spilling to local memory). DRAM traffic dropped 30.0× (`16.96 → 0.57 GB`), Tensor SOL rose from `5.39%` to `23.60%` (4.38×), and long-scoreboard stalls fell from `79.1%` to `20.4%`. `d576x512` followed the same trend: registers rose from 40 to 246, DRAM traffic dropped 26.0× (`19.81 → 0.76 GB`), Tensor SOL went from `5.88%` to `23.23%`, and stalls fell from `77.0%` to `19.3%`.
+In Nsight Compute at `S=1024`, bf16 causal `d512` went from 40 to 218 registers per thread. Higher register usage is the win here: once live state fit back in the budget, the compiler stopped clamping registers and force-spilling to local memory.
+
+DRAM traffic dropped 30.0× (`16.96 → 0.57 GB`), Tensor SOL rose from `5.39%` to `23.60%` (4.38×), and long-scoreboard stalls fell from `79.1%` to `20.4%`. On `d576x512`, registers rose from 40 to 246, DRAM traffic dropped 26.0× (`19.81 → 0.76 GB`), Tensor SOL went from `5.88%` to `23.23%`, and stalls fell from `77.0%` to `19.3%`.
 
 ## Fixing the `synccheck` errors caught during validation
 

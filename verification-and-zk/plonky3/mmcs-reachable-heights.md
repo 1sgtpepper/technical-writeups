@@ -62,7 +62,7 @@ The math does two passes over the iterator with no heap allocation:
 - Pass 1 finds `max_height` and rejects an empty batch or a batch containing only zero-height matrices.
 - Pass 2 computes the depth `bits_reduced = log2_ceil(max_height) - log2_ceil(height)` that each matrix claims, then checks that its height equals `ceil(max_height / 2^bits_reduced)`. Writing that as `((max_height - 1) >> bits_reduced) + 1` avoids shift overflow on large heights.
 
-A subtle edge case is `height == 0` alongside a non-zero `max_height`. In that case `log2_ceil_usize(0)` returns `0`, so `bits_reduced` equals `log_max_height`, `expected_height` evaluates to `1`, and the check still rejects `0` cleanly with `IncompatibleHeights`.
+A subtle edge case is `height == 0` alongside a non-zero `max_height`. In that case `log2_ceil_usize(0)` returns `0`, which sets `bits_reduced` to `log_max_height`. That makes `expected_height` equal `1`, so the check rejects `0` cleanly with `IncompatibleHeights`.
 
 ## Reporting the rung that failed
 

@@ -23,7 +23,13 @@ bv = nvvm.ldmatrix(
 )
 ```
 
-To keep all 8 warps from spilling, `lse` and `delta` are staged once per partner tile in `sLD` on `dK`/`dV`, loop-invariant scaling constants (`log2e`, `score_scale_log2`, and `delta_scale` on FP8; `log2e` and `scale_log2` on MXFP8) are hoisted out of the softmax loop, and epilogue-only scalar loads (`scales[0, 1, 3, 5, 6, 7, 8, 9]`) wait until after the mainloop. That holds all 28 compiled FP8 main kernels (`7 dims × {e4m3, bf16} × {dQ, dK/dV}`) and all 14 MXFP8 main kernels at `STACK=0` and `LOCAL=0`.
+To keep all 8 warps from spilling, I moved three pieces of work out of the inner loop:
+
+- On `dK`/`dV`, `lse` and `delta` are staged once per partner tile in `sLD`.
+- Loop-invariant scaling constants (`log2e`, `score_scale_log2`, and `delta_scale` on FP8; `log2e` and `scale_log2` on MXFP8) are hoisted above the softmax loop.
+- On per-tensor FP8, epilogue-only scalar loads wait until after the mainloop.
+
+Together, that keeps all 28 compiled FP8 main kernels and all 14 MXFP8 main kernels at `STACK=0` and `LOCAL=0`.
 
 ## Fitting MXFP8 block scales inside shared memory
 
@@ -42,9 +48,11 @@ For the cross-warp `sMax` and `sf_ds` reduction per 32-key block, generalizing `
 
 Reusing shared memory between `cp.async` fills and `ldmatrix` reads only holds if every lane finishes reading before the next copy begins. Both kernels reuse `consume_then_arrive` and `release_zero` from `cudnn.frost.tile_dsl.consume`, tying one final accumulator word per independent `m16n8` chain to the `mbarrier.arrive` site with `mbarrier_init(..., nt)` and unpredicated arrives.
 
-On per-tensor FP8, those barriers gate refills of `sOtherA`, `sOtherB`, `sdS`, and `sP`; on MXFP8, `mb_empty[0]` and `mb_empty[1]` gate the Phase A/B handoffs above.
+On per-tensor FP8, those barriers gate refills of `sOtherA`, `sOtherB`, `sdS`, and `sP`. On MXFP8, `mb_empty[0]` and `mb_empty[1]` gate the Phase A/B handoffs above.
 
-Rather than trusting runtime luck, `test_sdpa_bwd_fp8_sm120.py` and `test_sdpa_bwd_mxfp8_sm120.py` walk the generated PTX def-use chains to verify that every `mbarrier.arrive` address depends on both a kernel-parameter mask (`ld.param`) and stage loads (`ldmatrix` / `ld.shared`). On hardware, `compute-sanitizer` (`memcheck`, `racecheck`, `synccheck`) reported zero errors and zero hazards across all 7 head dimensions, and warm-refill stress runs logged `0/150` mismatches warm and `0/150` poisoned on RTX 5070 Laptop (`0/200` on RTX PRO 6000), while the unsafe control failed `200/200`.
+Rather than trusting runtime luck, both test files (`test_sdpa_bwd_fp8_sm120.py` and `test_sdpa_bwd_mxfp8_sm120.py`) walk the generated PTX def-use chains. They assert that every `mbarrier.arrive` depends on both a kernel-parameter mask and the stage loads (`ldmatrix` or `ld.shared`).
+
+On hardware, `compute-sanitizer` reported zero errors and zero hazards across all 7 head dimensions under `memcheck`, `racecheck`, and `synccheck`. Warm-refill stress runs logged `0/150` mismatches warm and `0/150` poisoned on RTX 5070 Laptop (`0/200` on RTX PRO 6000), while the unsafe control failed `200/200`.
 
 | Metric | Per-tensor FP8 | MXFP8 |
 |---|---:|---:|

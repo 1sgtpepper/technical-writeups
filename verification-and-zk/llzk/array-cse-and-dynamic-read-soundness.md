@@ -29,7 +29,7 @@ A naive one-line fix that only drops `Pure` fixes the aliasing bug while leaving
  AttrSizedOperandSegments, ...]
 ```
 
-Each array accessor reports whether it loads from a discardable allocation (`loadsFromDiscardableAllocation`), so the cleanup pass can erase unread allocations and their dead stores explicitly while `--cse` leaves distinct live allocations alone (`test/Dialect/Array/array_new_cse_preservation.llzk`).
+Each array accessor reports whether it loads from a discardable allocation via `loadsFromDiscardableAllocation`. The cleanup pass can then erase unread allocations and their dead stores explicitly, while `--cse` leaves distinct live allocations alone (`test/Dialect/Array/array_new_cse_preservation.llzk`).
 
 ---
 
