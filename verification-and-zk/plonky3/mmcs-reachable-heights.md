@@ -8,12 +8,7 @@ In Plonky3's mixed-matrix commitment scheme (`MerkleTreeMmcs`), matrices of diff
 
 Take a batch whose tallest matrix has `7` rows. Moving up the tree, each level pairs adjacent nodes and rounds up odd counts:
 
-```text
-depth 0 (leaves):  7 rows
-depth 1:           4 rows   (ceil(7 / 2))
-depth 2:           2 rows   (ceil(7 / 4))
-depth 3 (root):    1 row    (ceil(7 / 8))
-```
+![Binary Merkle tree for max_height 7 showing reachable layers 7, 4, 2, and 1 with no layer for 5 or 6 rows](../../assets/figures/plonky3-mmcs-height7-tree.svg)
 
 A matrix with `4`, `2`, or `1` rows lines up cleanly with a layer of this tree, so every global leaf index maps to a real row in that matrix. A matrix with `5` or `6` rows has no layer at all; it cannot be committed.
 

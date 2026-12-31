@@ -153,6 +153,13 @@ th {
 ul { padding-left: 1.35rem; margin: 0 0 1.25rem; }
 li { margin-bottom: 0.45rem; }
 
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.5rem auto;
+}
+
 /* Subtle Rouge syntax highlighting */
 .highlight .c, .highlight .c1, .highlight .cm, .highlight .cs { color: #6e6a62; font-style: italic; }
 .highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kt { color: #1d4e89; font-weight: 500; }

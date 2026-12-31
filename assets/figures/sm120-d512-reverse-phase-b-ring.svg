@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-labelledby="t2 d2">
+  <title id="t2">3-Slot Shared-Memory Ring Under Reversed Phase B (D=512)</title>
+  <desc id="d2">Three-slot shared-memory ring buffer showing Phase A exit state (dc 5, 6, 7) and Phase B reverse walk steps 0 through 7 reusing all three hot chunks before prefetching two steps ahead.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .card { fill: #f3f0ea; stroke: #d6d1c6; }
+    .ink { fill: #1f1f1d; }
+    .muted { fill: #66635c; }
+    .hit { fill: #e6f2eb; stroke: #2b6e44; }
+    .hit-txt { fill: #2b6e44; }
+    .pf { fill: #e6eef6; stroke: #1d4e89; }
+    .pf-txt { fill: #1d4e89; }
+    .read { fill: #fcfbf9; stroke: #8c4b1e; }
+    .read-txt { fill: #8c4b1e; }
+    .grid { stroke: #e4e0d8; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #1e1e1c; stroke: #3a3834; }
+      .ink { fill: #e7e5df; }
+      .muted { fill: #9a968c; }
+      .hit { fill: #1b2e22; stroke: #81c995; }
+      .hit-txt { fill: #81c995; }
+      .pf { fill: #1d2b40; stroke: #8ab4f8; }
+      .pf-txt { fill: #8ab4f8; }
+      .read { fill: #26211c; stroke: #f2a66d; }
+      .read-txt { fill: #f2a66d; }
+      .grid { stroke: #2c2b28; }
+    }
+  </style>
+
+  <text x="16" y="24" font-size="13" font-weight="600" class="ink">3-slot SMEM ring at D=512 (8 chunks of 64): Phase A exit into reversed Phase B</text>
+
+  <!-- Column headers -->
+  <text x="135" y="54" text-anchor="middle" font-size="10.5" font-weight="600" class="muted">Phase A</text>
+  <text x="135" y="66" text-anchor="middle" font-size="9.5" class="muted">exit state</text>
+
+  <!-- step 0..7 x centers: 205, 267, 329, 391, 453, 515, 577, 639 (stride 62) -->
+  <g font-size="10.5" font-weight="600" class="mono muted" text-anchor="middle">
+    <text x="208" y="60">s0</text>
+    <text x="270" y="60">s1</text>
+    <text x="332" y="60">s2</text>
+    <text x="394" y="60">s3</text>
+    <text x="456" y="60">s4</text>
+    <text x="518" y="60">s5</text>
+    <text x="580" y="60">s6</text>
+    <text x="642" y="60">s7</text>
+  </g>
+  <text x="425" y="46" text-anchor="middle" font-size="10" class="muted">Phase B reverse loop (step 0 to 7)</text>
+
+  <!-- Row labels -->
+  <text x="16" y="102" font-size="11.5" font-weight="600" class="mono ink">slot 0</text>
+  <text x="16" y="116" font-size="9.5" class="mono muted">dc % 3 == 0</text>
+  <text x="16" y="156" font-size="11.5" font-weight="600" class="mono ink">slot 1</text>
+  <text x="16" y="170" font-size="9.5" class="mono muted">dc % 3 == 1</text>
+  <text x="16" y="210" font-size="11.5" font-weight="600" class="mono ink">slot 2</text>
+  <text x="16" y="224" font-size="9.5" class="mono muted">dc % 3 == 2</text>
+
+  <!-- Grid row backgrounds -->
+  <rect x="96" y="80" width="582" height="44" rx="4" class="card"/>
+  <rect x="96" y="134" width="582" height="44" rx="4" class="card"/>
+  <rect x="96" y="188" width="582" height="44" rx="4" class="card"/>
+
+  <!-- Divider after Phase A -->
+  <line x1="173" y1="48" x2="173" y2="236" class="grid" stroke-width="2"/>
+
+  <!-- Phase A exit: slot 0 = dc6, slot 1 = dc7, slot 2 = dc5 -->
+  <g text-anchor="middle" font-size="10.5" class="mono" font-weight="600">
+    <rect x="106" y="88" width="58" height="28" rx="4" class="hit"/>
+    <text x="135" y="106" class="hit-txt">dc=6</text>
+    <rect x="106" y="142" width="58" height="28" rx="4" class="hit"/>
+    <text x="135" y="160" class="hit-txt">dc=7</text>
+    <rect x="106" y="196" width="58" height="28" rx="4" class="hit"/>
+    <text x="135" y="214" class="hit-txt">dc=5</text>
+
+    <!-- s0: read dc=7 (slot 1, HIT) -->
+    <rect x="181" y="142" width="54" height="28" rx="4" class="hit"/>
+    <text x="208" y="159" class="hit-txt">R dc=7</text>
+
+    <!-- s1: read dc=6 (slot 0, HIT), prefetch dc=4 -> slot 1 -->
+    <rect x="243" y="88" width="54" height="28" rx="4" class="hit"/>
+    <text x="270" y="105" class="hit-txt">R dc=6</text>
+    <rect x="243" y="142" width="54" height="28" rx="4" class="pf"/>
+    <text x="270" y="159" class="pf-txt">P dc=4</text>
+
+    <!-- s2: read dc=5 (slot 2, HIT), prefetch dc=3 -> slot 0 -->
+    <rect x="305" y="196" width="54" height="28" rx="4" class="hit"/>
+    <text x="332" y="213" class="hit-txt">R dc=5</text>
+    <rect x="305" y="88" width="54" height="28" rx="4" class="pf"/>
+    <text x="332" y="105" class="pf-txt">P dc=3</text>
+
+    <!-- s3: read dc=4 (slot 1), prefetch dc=2 -> slot 2 -->
+    <rect x="367" y="142" width="54" height="28" rx="4" class="read"/>
+    <text x="394" y="159" class="read-txt">R dc=4</text>
+    <rect x="367" y="196" width="54" height="28" rx="4" class="pf"/>
+    <text x="394" y="213" class="pf-txt">P dc=2</text>
+
+    <!-- s4: read dc=3 (slot 0), prefetch dc=1 -> slot 1 -->
+    <rect x="429" y="88" width="54" height="28" rx="4" class="read"/>
+    <text x="456" y="105" class="read-txt">R dc=3</text>
+    <rect x="429" y="142" width="54" height="28" rx="4" class="pf"/>
+    <text x="456" y="159" class="pf-txt">P dc=1</text>
+
+    <!-- s5: read dc=2 (slot 2), prefetch dc=0 -> slot 0 -->
+    <rect x="491" y="196" width="54" height="28" rx="4" class="read"/>
+    <text x="518" y="213" class="read-txt">R dc=2</text>
+    <rect x="491" y="88" width="54" height="28" rx="4" class="pf"/>
+    <text x="518" y="105" class="pf-txt">P dc=0</text>
+
+    <!-- s6: read dc=1 (slot 1) -->
+    <rect x="553" y="142" width="54" height="28" rx="4" class="read"/>
+    <text x="580" y="159" class="read-txt">R dc=1</text>
+
+    <!-- s7: read dc=0 (slot 0) -->
+    <rect x="615" y="88" width="54" height="28" rx="4" class="read"/>
+    <text x="642" y="105" class="read-txt">R dc=0</text>
+  </g>
+
+  <!-- Legend -->
+  <g font-size="10.5">
+    <rect x="96" y="254" width="16" height="14" rx="3" class="hit"/>
+    <text x="118" y="265" class="ink">Hot SMEM hit from Phase A (0 gld; 3 of 8 = 37.5%)</text>
+
+    <rect x="380" y="254" width="16" height="14" rx="3" class="pf"/>
+    <text x="402" y="265" class="ink">cp.async prefetch (step+2 into retired slot)</text>
+
+    <rect x="96" y="276" width="16" height="14" rx="3" class="read"/>
+    <text x="118" y="287" class="ink">Read prefetched chunk (arrived 2 steps earlier)</text>
+  </g>
+</svg>

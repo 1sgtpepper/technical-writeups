@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" width="720" height="310" role="img" aria-labelledby="t1 d1">
+  <title id="t1">SM120 FP8 E4M3FN and FP16 PV Prescale Range</title>
+  <desc id="d1">Comparison of fixed 1x prescale underflow, fixed 256x prescale FP16 overflow, and dynamic power-of-two p_scale keeping sums inside both ranges, plus the four-op IEEE-754 bit layout.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .bg-card { fill: #f3f0ea; stroke: #d6d1c6; }
+    .axis { stroke: #9a968c; }
+    .ink { fill: #1f1f1d; }
+    .muted { fill: #66635c; }
+    .blue-fill { fill: #e6eef6; stroke: #1d4e89; }
+    .blue-txt { fill: #1d4e89; }
+    .green-fill { fill: #e6f2eb; stroke: #2b6e44; }
+    .green-txt { fill: #2b6e44; }
+    .rust-fill { fill: #f7ece3; stroke: #8c4b1e; }
+    .rust-txt { fill: #8c4b1e; }
+    .bit-s { fill: #e6eef6; stroke: #1d4e89; }
+    .bit-e { fill: #e6f2eb; stroke: #2b6e44; }
+    .bit-m { fill: #f3f0ea; stroke: #9a968c; }
+    .warn-line { stroke: #8c4b1e; stroke-dasharray: 4 3; }
+    .safe-line { stroke: #2b6e44; stroke-dasharray: 4 3; }
+    @media (prefers-color-scheme: dark) {
+      .bg-card { fill: #1e1e1c; stroke: #3a3834; }
+      .axis { stroke: #6e6a62; }
+      .ink { fill: #e7e5df; }
+      .muted { fill: #9a968c; }
+      .blue-fill { fill: #1d2b40; stroke: #8ab4f8; }
+      .blue-txt { fill: #8ab4f8; }
+      .green-fill { fill: #1b2e22; stroke: #81c995; }
+      .green-txt { fill: #81c995; }
+      .rust-fill { fill: #33251b; stroke: #f2a66d; }
+      .rust-txt { fill: #f2a66d; }
+      .bit-s { fill: #1d2b40; stroke: #8ab4f8; }
+      .bit-e { fill: #1b2e22; stroke: #81c995; }
+      .bit-m { fill: #262522; stroke: #6e6a62; }
+      .warn-line { stroke: #f2a66d; }
+      .safe-line { stroke: #81c995; }
+    }
+  </style>
+
+  <!-- Section A: Range comparison -->
+  <text x="16" y="24" font-size="13" font-weight="600" class="ink">A. Prescaling tradeoff across E4M3FN weights and FP16 PV accumulator</text>
+
+  <!-- Row 1: Fixed 1x -->
+  <text x="16" y="64" font-size="12" font-weight="600" class="ink">Fixed 1x</text>
+  <text x="16" y="79" font-size="10.5" class="muted">diffuse tail</text>
+  <rect x="130" y="50" width="560" height="28" rx="4" class="bg-card"/>
+  <rect x="130" y="50" width="96" height="28" rx="4" class="rust-fill"/>
+  <text x="178" y="68" text-anchor="middle" font-size="10.5" font-weight="600" class="rust-txt">flush to 0</text>
+  <text x="415" y="68" text-anchor="middle" font-size="10.5" class="muted">small diffuse u_k &lt; 2^-9 lost in E4M3FN</text>
+
+  <!-- Row 2: Fixed 256x -->
+  <text x="16" y="108" font-size="12" font-weight="600" class="ink">Fixed 256x</text>
+  <text x="16" y="123" font-size="10.5" class="muted">uniform, V=448</text>
+  <rect x="130" y="94" width="560" height="28" rx="4" class="bg-card"/>
+  <rect x="572" y="94" width="118" height="28" rx="4" class="rust-fill"/>
+  <text x="631" y="112" text-anchor="middle" font-size="10.5" font-weight="600" class="rust-txt">FP16 overflow</text>
+  <text x="370" y="112" text-anchor="middle" font-size="10.5" class="muted">256 * 128 * 448 exceeds FP16 max (65,504)</text>
+
+  <!-- Row 3: Dynamic pow2 -->
+  <text x="16" y="152" font-size="12" font-weight="600" class="green-txt">Dynamic pow2</text>
+  <text x="16" y="167" font-size="10.5" class="muted">p_scale * sum &lt;= 128</text>
+  <rect x="130" y="138" width="560" height="28" rx="4" class="bg-card"/>
+  <rect x="234" y="138" width="322" height="28" rx="4" class="green-fill"/>
+  <text x="395" y="156" text-anchor="middle" font-size="10.5" font-weight="600" class="green-txt">safe window: max 60,984 &lt; 65,504</text>
+
+  <!-- Guide lines -->
+  <line x1="226" y1="44" x2="226" y2="176" class="warn-line" stroke-width="1.2"/>
+  <line x1="572" y1="44" x2="572" y2="176" class="warn-line" stroke-width="1.2"/>
+  <text x="226" y="191" text-anchor="middle" font-size="10" class="mono muted">E4M3FN min subn (2^-9)</text>
+  <text x="572" y="191" text-anchor="middle" font-size="10" class="mono muted">FP16 max (65,504)</text>
+
+  <!-- Divider -->
+  <line x1="16" y1="208" x2="704" y2="208" class="axis" stroke-width="1"/>
+
+  <!-- Section B: IEEE-754 float32 bit math -->
+  <text x="16" y="230" font-size="13" font-weight="600" class="ink">B. IEEE-754 float32 bit layout in compute_pow2_p_scales</text>
+
+  <!-- Bit strip -->
+  <rect x="16" y="244" width="36" height="30" rx="3" class="bit-s"/>
+  <text x="34" y="263" text-anchor="middle" font-size="10.5" font-weight="600" class="mono blue-txt">S</text>
+  <rect x="54" y="244" width="160" height="30" rx="3" class="bit-e"/>
+  <text x="134" y="263" text-anchor="middle" font-size="10.5" font-weight="600" class="mono green-txt">exponent (8b: 0x7f800000)</text>
+  <rect x="216" y="244" width="214" height="30" rx="3" class="bit-m"/>
+  <text x="323" y="263" text-anchor="middle" font-size="10.5" class="mono muted">mantissa (23b: 0x007fffff)</text>
+
+  <text x="34" y="290" text-anchor="middle" font-size="9.5" class="mono muted">b31</text>
+  <text x="134" y="290" text-anchor="middle" font-size="9.5" class="mono muted">b30..b23</text>
+  <text x="323" y="290" text-anchor="middle" font-size="9.5" class="mono muted">b22..b0 (zeroed by mask)</text>
+
+  <!-- 4-op box -->
+  <rect x="448" y="238" width="256" height="60" rx="5" class="bg-card"/>
+  <text x="460" y="254" font-size="10" class="mono ink">b = (bits + 0x007fffff) &amp; 0x7f800000</text>
+  <text x="460" y="271" font-size="10" class="mono green-txt">p_scale     = 0x82800000 - b</text>
+  <text x="460" y="288" font-size="10" class="mono blue-txt">inv_p_scale = b - 0x03800000</text>
+</svg>

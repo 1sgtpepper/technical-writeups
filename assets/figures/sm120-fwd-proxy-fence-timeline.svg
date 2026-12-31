@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" width="720" height="250" role="img" aria-labelledby="t5 d5">
+  <title id="t5">Async-Proxy Fence Ordering Between Compute and Producer Warps</title>
+  <desc id="d5">Before and after swimlane showing generic-proxy sK read racing against async-proxy TMA refill without fence.proxy.async.shared::cta, and proper ordering with the fence placed before barrier arrival.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .lane { fill: #f3f0ea; stroke: #d6d1c6; }
+    .ink { fill: #1f1f1d; }
+    .muted { fill: #66635c; }
+    .read { fill: #e6eef6; stroke: #1d4e89; }
+    .read-txt { fill: #1d4e89; }
+    .fence { fill: #e6f2eb; stroke: #2b6e44; }
+    .fence-txt { fill: #2b6e44; }
+    .race { fill: #f7ece3; stroke: #8c4b1e; }
+    .race-txt { fill: #8c4b1e; }
+    .arrow { stroke: #66635c; stroke-width: 1.4; fill: none; }
+    .arrow-bad { stroke: #8c4b1e; stroke-width: 1.6; fill: none; stroke-dasharray: 4 3; }
+    .arrow-ok { stroke: #2b6e44; stroke-width: 1.6; fill: none; }
+    @media (prefers-color-scheme: dark) {
+      .lane { fill: #1e1e1c; stroke: #3a3834; }
+      .ink { fill: #e7e5df; }
+      .muted { fill: #9a968c; }
+      .read { fill: #1d2b40; stroke: #8ab4f8; }
+      .read-txt { fill: #8ab4f8; }
+      .fence { fill: #1b2e22; stroke: #81c995; }
+      .fence-txt { fill: #81c995; }
+      .race { fill: #33251b; stroke: #f2a66d; }
+      .race-txt { fill: #f2a66d; }
+      .arrow { stroke: #9a968c; }
+      .arrow-bad { stroke: #f2a66d; }
+      .arrow-ok { stroke: #81c995; }
+    }
+  </style>
+  <defs>
+    <marker id="m-bad" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#8c4b1e"/>
+    </marker>
+    <marker id="m-ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#2b6e44"/>
+    </marker>
+  </defs>
+
+  <!-- Panel 1: Before -->
+  <rect x="16" y="16" width="334" height="218" rx="6" class="lane"/>
+  <text x="30" y="38" font-size="12" font-weight="600" class="race-txt">Before: no cross-proxy fence</text>
+  <text x="30" y="56" font-size="10" class="muted">Compute (generic proxy)</text>
+  <text x="196" y="56" font-size="10" class="muted">Producer (async / TMA)</text>
+
+  <rect x="30" y="70" width="136" height="32" rx="4" class="read"/>
+  <text x="98" y="90" text-anchor="middle" font-size="10" class="mono read-txt">read sK (mma_qk)</text>
+
+  <rect x="30" y="116" width="136" height="28" rx="4" class="race"/>
+  <text x="98" y="133" text-anchor="middle" font-size="8.8" class="mono race-txt">arrive(bar_k_consumed)</text>
+
+  <rect x="196" y="128" width="138" height="32" rx="4" class="race"/>
+  <text x="265" y="148" text-anchor="middle" font-size="10" class="mono race-txt">TMA refill sK</text>
+
+  <path d="M166 130 L194 142" class="arrow-bad" marker-end="url(#m-bad)"/>
+
+  <rect x="30" y="162" width="136" height="30" rx="4" class="race" stroke-dasharray="4 3"/>
+  <text x="98" y="181" text-anchor="middle" font-size="9.5" class="race-txt">tail read still in flight</text>
+
+  <path d="M196 156 L168 174" class="arrow-bad" marker-end="url(#m-bad)"/>
+  <text x="183" y="216" text-anchor="middle" font-size="10" class="race-txt">TMA write can race generic read</text>
+
+  <!-- Panel 2: After -->
+  <rect x="370" y="16" width="334" height="218" rx="6" class="lane"/>
+  <text x="384" y="38" font-size="12" font-weight="600" class="fence-txt">After: fence before barrier arrival</text>
+  <text x="384" y="56" font-size="10" class="muted">Compute (generic proxy)</text>
+  <text x="550" y="56" font-size="10" class="muted">Producer (async / TMA)</text>
+
+  <rect x="384" y="70" width="136" height="32" rx="4" class="read"/>
+  <text x="452" y="90" text-anchor="middle" font-size="10" class="mono read-txt">read sK (mma_qk)</text>
+
+  <rect x="384" y="114" width="136" height="30" rx="4" class="fence"/>
+  <text x="452" y="128" text-anchor="middle" font-size="9" class="mono fence-txt">fence.proxy.async</text>
+  <text x="452" y="139" text-anchor="middle" font-size="8.5" class="mono fence-txt">.shared::cta</text>
+
+  <rect x="384" y="156" width="136" height="28" rx="4" class="fence"/>
+  <text x="452" y="173" text-anchor="middle" font-size="8.8" class="mono fence-txt">arrive(bar_k_consumed)</text>
+
+  <rect x="550" y="164" width="138" height="32" rx="4" class="read"/>
+  <text x="619" y="184" text-anchor="middle" font-size="10" class="mono read-txt">TMA refill sK</text>
+
+  <path d="M520 170 L548 179" class="arrow-ok" marker-end="url(#m-ok)"/>
+  <text x="537" y="216" text-anchor="middle" font-size="10" class="fence-txt">all generic reads ordered before refill</text>
+</svg>

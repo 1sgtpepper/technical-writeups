@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" width="720" height="270" role="img" aria-labelledby="t4 d4">
+  <title id="t4">Reachable Matrix Heights in a Height-7 Merkle Tree</title>
+  <desc id="d4">Binary Merkle tree for a batch with max_height 7 showing reachable layers 7, 4, 2, and 1 at depths 0, 1, 2, and 3, contrasted with unreachable heights 5 and 6.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .edge { stroke: #c5bfb4; stroke-width: 1.5; }
+    .node { fill: #e6f2eb; stroke: #2b6e44; stroke-width: 1.3; }
+    .root { fill: #e6eef6; stroke: #1d4e89; stroke-width: 1.5; }
+    .bad { fill: #f7ece3; stroke: #8c4b1e; stroke-width: 1.3; stroke-dasharray: 4 3; }
+    .ink { fill: #1f1f1d; }
+    .muted { fill: #66635c; }
+    .green-txt { fill: #2b6e44; }
+    .blue-txt { fill: #1d4e89; }
+    .rust-txt { fill: #8c4b1e; }
+    @media (prefers-color-scheme: dark) {
+      .edge { stroke: #4b4842; }
+      .node { fill: #1b2e22; stroke: #81c995; }
+      .root { fill: #1d2b40; stroke: #8ab4f8; }
+      .bad { fill: #33251b; stroke: #f2a66d; }
+      .ink { fill: #e7e5df; }
+      .muted { fill: #9a968c; }
+      .green-txt { fill: #81c995; }
+      .blue-txt { fill: #8ab4f8; }
+      .rust-txt { fill: #f2a66d; }
+    }
+  </style>
+
+  <text x="16" y="24" font-size="13" font-weight="600" class="ink">Height-7 MerkleTreeMmcs: reachable layers (7, 4, 2, 1) vs. missing heights (5, 6)</text>
+
+  <!-- Depth labels on left -->
+  <g font-size="10.5" class="mono muted">
+    <text x="16" y="64">depth 3 (root)</text>
+    <text x="16" y="118">depth 2</text>
+    <text x="16" y="172">depth 1</text>
+    <text x="16" y="226">depth 0 (leaves)</text>
+  </g>
+
+  <!-- Row counts on right -->
+  <g font-size="10.5" class="mono">
+    <text x="546" y="64" class="blue-txt">1 row  (ceil(7/8))</text>
+    <text x="546" y="118" class="green-txt">2 rows (ceil(7/4))</text>
+    <text x="546" y="172" class="green-txt">4 rows (ceil(7/2))</text>
+    <text x="546" y="226" class="green-txt">7 rows (max_height)</text>
+  </g>
+
+  <!-- Edges: depth 3 (340,60) -> depth 2 (250,114), (430,114) -->
+  <g class="edge">
+    <line x1="340" y1="60" x2="250" y2="114"/>
+    <line x1="340" y1="60" x2="430" y2="114"/>
+    <!-- depth 2 -> depth 1 (205,168), (295,168), (385,168), (475,168) -->
+    <line x1="250" y1="114" x2="205" y2="168"/>
+    <line x1="250" y1="114" x2="295" y2="168"/>
+    <line x1="430" y1="114" x2="385" y2="168"/>
+    <line x1="430" y1="114" x2="475" y2="168"/>
+    <!-- depth 1 -> depth 0 (7 leaves: 185, 225, 275, 315, 365, 405, 475) -->
+    <line x1="205" y1="168" x2="185" y2="222"/>
+    <line x1="205" y1="168" x2="225" y2="222"/>
+    <line x1="295" y1="168" x2="275" y2="222"/>
+    <line x1="295" y1="168" x2="315" y2="222"/>
+    <line x1="385" y1="168" x2="365" y2="222"/>
+    <line x1="385" y1="168" x2="405" y2="222"/>
+    <line x1="475" y1="168" x2="475" y2="222"/>
+  </g>
+
+  <!-- Nodes -->
+  <circle cx="340" cy="60" r="11" class="root"/>
+  <g class="node">
+    <circle cx="250" cy="114" r="10"/>
+    <circle cx="430" cy="114" r="10"/>
+    <circle cx="205" cy="168" r="10"/>
+    <circle cx="295" cy="168" r="10"/>
+    <circle cx="385" cy="168" r="10"/>
+    <circle cx="475" cy="168" r="10"/>
+    <circle cx="185" cy="222" r="9"/>
+    <circle cx="225" cy="222" r="9"/>
+    <circle cx="275" cy="222" r="9"/>
+    <circle cx="315" cy="222" r="9"/>
+    <circle cx="365" cy="222" r="9"/>
+    <circle cx="405" cy="222" r="9"/>
+    <circle cx="475" cy="222" r="9"/>
+  </g>
+
+  <!-- Unreachable height callout between depth 0 and depth 1 -->
+  <rect x="540" y="182" width="166" height="28" rx="4" class="bad"/>
+  <text x="623" y="200" text-anchor="middle" font-size="10" font-weight="600" class="mono rust-txt">no layer for 5 or 6 rows</text>
+
+  <!-- Leaf indices -->
+  <g font-size="9" class="mono muted" text-anchor="middle">
+    <text x="185" y="246">0</text>
+    <text x="225" y="246">1</text>
+    <text x="275" y="246">2</text>
+    <text x="315" y="246">3</text>
+    <text x="365" y="246">4</text>
+    <text x="405" y="246">5</text>
+    <text x="475" y="246">6</text>
+  </g>
+</svg>

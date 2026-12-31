@@ -12,14 +12,7 @@ On Hopper and Blackwell, compute warps read `sK` and `sV` from shared memory thr
 
 The producer refills that same slot through TMA, which goes through the async memory proxy. Without a cross-proxy fence between the last shared read and the barrier arrival, nothing stops the refill from racing with the tail end of the compute warp's read:
 
-```text
-Compute warps (generic proxy)       Producer warp (async proxy / TMA)
------------------------------       ---------------------------------
-read sK in mma_qk()
-arrive(bar_k_consumed)  ----------> receives credit, issues TMA refill
-   [prior read may still            overwrites sK in shared memory
-    be visible out of order]
-```
+![Before and after timeline of generic-proxy sK read and async-proxy TMA refill with fence.proxy.async.shared::cta](../../assets/figures/sm120-fwd-proxy-fence-timeline.svg)
 
 Putting `cute.arch.fence_proxy("async.shared", space="cta")` right before each `barrier_cta_arrive` forces the compute warps' generic-proxy shared reads to complete before the producer receives permission to overwrite the buffer:
 

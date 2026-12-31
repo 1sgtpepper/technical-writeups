@@ -14,7 +14,7 @@ There's nothing particularly philosophical about this series of posts; expect th
 
 ## Notes
 
-- [GPU](gpu/README.md) — `cudnn-frontend`, `triton`, `cutlass`, `cccl`
+- [GPU](gpu/README.md) — `cudnn-frontend`, `flashinfer`, `triton`, `cutlass`, `cccl`
 - [Compilers](compilers/README.md) — `llvm-mlir`, `rust-cranelift`
 - [Verification and ZK](verification-and-zk/README.md) — `llzk`, `leo`, `plonky3`, `z3`, `openvm`, `stellar`
 

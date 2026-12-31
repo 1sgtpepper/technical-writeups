@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t3 d3">
+  <title id="t3">Causal dQ Tile Scheduling: Shortest-First vs Longest-First</title>
+  <desc id="d3">Comparison of SM execution timelines for causal SM120 deterministic dQ tiles showing shortest-first leaving a long tail wave and longest-first balancing completion across SMs.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .track { fill: #f3f0ea; stroke: #e4e0d8; }
+    .ink { fill: #1f1f1d; }
+    .muted { fill: #66635c; }
+    .old-bar { fill: #f7ece3; stroke: #8c4b1e; }
+    .old-txt { fill: #8c4b1e; }
+    .new-bar { fill: #e6f2eb; stroke: #2b6e44; }
+    .new-txt { fill: #2b6e44; }
+    .tail { stroke: #8c4b1e; stroke-dasharray: 4 3; }
+    .done { stroke: #2b6e44; stroke-dasharray: 4 3; }
+    @media (prefers-color-scheme: dark) {
+      .track { fill: #1e1e1c; stroke: #2c2b28; }
+      .ink { fill: #e7e5df; }
+      .muted { fill: #9a968c; }
+      .old-bar { fill: #33251b; stroke: #f2a66d; }
+      .old-txt { fill: #f2a66d; }
+      .new-bar { fill: #1b2e22; stroke: #81c995; }
+      .new-txt { fill: #81c995; }
+      .tail { stroke: #f2a66d; }
+      .done { stroke: #81c995; }
+    }
+  </style>
+
+  <text x="16" y="24" font-size="13" font-weight="600" class="ink">Illustrative 3-SM wave packing for causal query tiles (work grows with q_block)</text>
+
+  <!-- Old: shortest first -->
+  <text x="16" y="54" font-size="11.5" font-weight="600" class="old-txt">Before: (num_q_tiles, H_q, B) shortest-first</text>
+  <rect x="80" y="64" width="600" height="14" rx="2" class="track"/>
+  <rect x="80" y="81" width="600" height="14" rx="2" class="track"/>
+  <rect x="80" y="98" width="600" height="14" rx="2" class="track"/>
+  <g font-size="9" class="mono muted">
+    <text x="20" y="74">SM 0</text>
+    <text x="20" y="91">SM 1</text>
+    <text x="20" y="108">SM 2</text>
+  </g>
+  <!-- tiles: q0=30, q1=55, q2=80, q3=105, q4=130, q5=155, q6=180, q7=205 -->
+  <g class="old-bar" stroke-width="1">
+    <rect x="80" y="64" width="32" height="14" rx="2"/>
+    <rect x="80" y="81" width="58" height="14" rx="2"/>
+    <rect x="80" y="98" width="84" height="14" rx="2"/>
+    <rect x="114" y="64" width="110" height="14" rx="2"/>
+    <rect x="140" y="81" width="136" height="14" rx="2"/>
+    <rect x="166" y="98" width="162" height="14" rx="2"/>
+    <rect x="226" y="64" width="188" height="14" rx="2"/>
+    <rect x="278" y="81" width="214" height="14" rx="2"/>
+  </g>
+  <text x="338" y="108" font-size="9.5" class="old-txt">SM 2 idle while heaviest tile finishes</text>
+  <line x1="492" y1="60" x2="492" y2="116" class="tail" stroke-width="1.3"/>
+  <text x="498" y="74" font-size="9.5" class="mono old-txt">tail</text>
+
+  <!-- New: longest first -->
+  <text x="16" y="140" font-size="11.5" font-weight="600" class="new-txt">After: (H_q, B, num_q_tiles) longest-first (q_block = num_q_tiles - 1 - z)</text>
+  <rect x="80" y="150" width="600" height="14" rx="2" class="track"/>
+  <rect x="80" y="167" width="600" height="14" rx="2" class="track"/>
+  <rect x="80" y="184" width="600" height="14" rx="2" class="track"/>
+  <g font-size="9" class="mono muted">
+    <text x="20" y="160">SM 0</text>
+    <text x="20" y="177">SM 1</text>
+    <text x="20" y="194">SM 2</text>
+  </g>
+  <!-- After (LPT) with exact cumulative positions + 2px gaps: -->
+  <!-- SM0: 214 [80..294], 84 [296..380], 32 [382..414]  (end=414) -->
+  <!-- SM1: 188 [80..268], 110 [270..380], 58 [382..440] (end=440) -->
+  <!-- SM2: 162 [80..242], 136 [244..380]                (end=380) -->
+  <g class="new-bar" stroke-width="1">
+    <rect x="80" y="150" width="214" height="14" rx="2"/>
+    <rect x="80" y="167" width="188" height="14" rx="2"/>
+    <rect x="80" y="184" width="162" height="14" rx="2"/>
+    <rect x="244" y="184" width="136" height="14" rx="2"/>
+    <rect x="270" y="167" width="110" height="14" rx="2"/>
+    <rect x="296" y="150" width="84" height="14" rx="2"/>
+    <rect x="382" y="167" width="58" height="14" rx="2"/>
+    <rect x="382" y="150" width="32" height="14" rx="2"/>
+  </g>
+  <line x1="440" y1="146" x2="440" y2="202" class="done" stroke-width="1.3"/>
+  <text x="448" y="177" font-size="9.5" class="mono new-txt">balanced finish (-26.9% to -29.6%)</text>
+</svg>

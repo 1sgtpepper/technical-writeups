@@ -6,10 +6,7 @@ title: "Launching causal SM120 deterministic dQ tiles longest-first"
 
 In causal `SM120DetDqGemmKernel`, the amount of key/value work each query tile performs grows linearly with `q_block`. The old launch grid `(num_q_tiles, H_q, B)` launched `q_block = 0` first and left the heaviest tiles for the end, after other SMs had already drained:
 
-```text
-old (shortest-first):  [=] [==] [===] [====] [=====]   <- tail waits
-new (longest-first):   [=====] [====] [===] [==] [=]   <- balanced tail
-```
+![Illustrative 3-SM wave packing comparing shortest-first tail imbalance against longest-first scheduling](../../assets/figures/sm120-causal-dq-wave-packing.svg)
 
 For causal launches with `num_q_tiles <= 65535`, switching the grid to `(H_q, B, num_q_tiles)` with reversed `q_block = num_q_tiles - 1 - z` schedules the heaviest query tiles first across all heads and batches. Ascending KV accumulation order, workspace size, and non-causal launches stay unchanged. Keeping `cutlass.range(num_kv_blocks, unroll=1)` on the compute loop prevents LLVM from unrolling across cross-role barrier 2.
 
